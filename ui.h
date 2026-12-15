@@ -65,7 +65,15 @@ typedef enum {
 	VisCellProperty_BGSet         = 1u << 1, // user provided BG (if not keep cell's existing BG)
 	VisCellProperty_IndexedFG     = 1u << 2, // FG is a color table index
 	VisCellProperty_IndexedBG     = 1u << 3, // BG is a color table index
-	VisCellProperty_KeepAttribute = 1u << 4, // or attribute onto cell's existing attribute
+
+	// NOTE(rnp): curses has magic values for defaults so these flags are ignored there
+	VisCellProperty_DefaultFG     = 1u << 4, // FG must be "default" terminal FG
+	VisCellProperty_DefaultBG     = 1u << 5, // BG must be "default" terminal BG
+
+	VisCellProperty_KeepAttribute = 1u << 6, // or attribute onto cell's existing attribute
+
+	VisCellProperty_BGMask = (VisCellProperty_BGSet|VisCellProperty_IndexedBG|VisCellProperty_DefaultBG),
+	VisCellProperty_FGMask = (VisCellProperty_FGSet|VisCellProperty_IndexedFG|VisCellProperty_DefaultFG),
 } VisCellProperties;
 
 // NOTE(rnp): FG/BG may be indexed, as indicated by the cell properties. For
@@ -73,8 +81,8 @@ typedef enum {
 // fg_r and fg_g u8s and the BG index is stored in the bg_g and bg_b u8s.
 // Use the VisCellStyleBGIndex*() and VisCellStyleFGIndex*() macros to extract.
 typedef alignas(8) struct {
-	u8 attributes; // VisCellAttributes
-	u8 properties; // VisCellProperties
+	VisCellAttribute  attributes : 8;
+	VisCellProperties properties : 8;
 	u8 fg_r, fg_g, fg_b;
 	u8 bg_r, bg_g, bg_b;
 } VisCellStyle;
